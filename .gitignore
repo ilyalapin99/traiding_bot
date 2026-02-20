@@ -1,0 +1,11 @@
+#Ключи
+my_token.env
+*.env
+
+#Системные файлы
+__pycache__/
+.ipynb_checkpoints/
+
+#Окружение
+.venv/
+venv/
