@@ -2,11 +2,16 @@ from sklearn.ensemble import RandomForestClassifier
 from sklearn.metrics import classification_report, accuracy_score
 import matplotlib.pyplot as plt
 
-def train_сlassification_model(df):
+def train_сlassification_model(df, commission=0.0005, threshold=0.58):
     df = df.copy()
+    #Доходность следующего часа 
+    df['future_return'] = df['close'].shift(-1) / df['close'] - 1
+
+    #Минимальный профит
+    min_profit = commission * 3
 
     #Target
-    df['target'] = (df['close'].shift(-1) > df['close']).astype(int)
+    df['target'] = (df['future_return'] > min_profit).astype(int)
     df.dropna(inplace=True)
 
     #features
@@ -20,22 +25,26 @@ def train_сlassification_model(df):
     y_train, y_test = y.iloc[:split_idx], y.iloc[split_idx:]
     print(f"Размер обучающей выборки {len(X_train)}")
     print(f"Размер тестовой выборки {len(X_test)}")
+    print(f"Баланс классов(процент единиц) {y_train.mean()*100:.2f}%")
 
     #train
     model = RandomForestClassifier(
         n_estimators=100,
-        max_depth=5,
+        max_depth=12,
         random_state=42,
-        n_jobs=-1
+        n_jobs=-1,
+        class_weight='balanced'
     )
     model.fit(X_train, y_train)
 
     #predict
-    predictions = model.predict(X_test)
+    probabilities = model.predict_proba(X_test)[:, 1]
+    predictions = (probabilities > threshold).astype(int)
 
     #result
     print("###      Results      ###")
     print(f"Accuracy: {accuracy_score(y_test, predictions):.4f}")
+    print(f"Количество сделок (единиц): {predictions.sum()}")
     print("\nОтчет по классификации:")
     print(classification_report(y_test, predictions))
     
@@ -47,6 +56,10 @@ def train_сlassification_model(df):
     plt.ylabel("Важность")
     plt.show()
 
+    # State of model
+    print(f"Максимальная уверенность модели на тесте: {probabilities.max():.2f}")
+    print(f"Средняя уверенность модели на тесте: {probabilities.mean():.2f}")
+    
     return model, X_test, y_test, predictions
 
 if __name__ == "__main__":
