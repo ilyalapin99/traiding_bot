@@ -1,8 +1,8 @@
-from sklearn.ensemble import RandomForestClassifier
+import lightgbm as lgb
 from sklearn.metrics import classification_report, accuracy_score
 import matplotlib.pyplot as plt
 
-def train_сlassification_model(df, commission=0.0005, threshold=0.58):
+def train_сlassification_model(df, commission=0.0005, threshold=0.75):
     df = df.copy()
     #Доходность следующего часа 
     df['future_return'] = df['close'].shift(-1) / df['close'] - 1
@@ -32,12 +32,14 @@ def train_сlassification_model(df, commission=0.0005, threshold=0.58):
     print(f"Баланс классов(процент единиц) {y_train.mean()*100:.2f}%")
 
     #train
-    model = RandomForestClassifier(
-        n_estimators=100,
-        max_depth=12,
+    model = lgb.LGBMClassifier(
+        n_estimators=200,
+        max_depth=5,
+        learning_rate=0.05,
         random_state=42,
         n_jobs=-1,
-        class_weight='balanced'
+        class_weight='balanced',
+        verbose=-1
     )
     model.fit(X_train, y_train)
 

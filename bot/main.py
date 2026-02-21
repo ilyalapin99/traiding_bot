@@ -29,3 +29,16 @@ cut_df = run_test(df_featured, X_test, predictions)
 df_featured.columns
 
 # %%
+features = [
+        'return', 'return_lag_1', 'return_lag_2', 'return_lag_3', 'return_lag_9',
+        'dist_to_sma_10', 'dist_to_sma_50', 'trend_strength', 
+        'volatility_norm', 'rsi', 'hour', 'day_of_week'
+    ]
+import seaborn as sns
+import matplotlib.pyplot as plt
+
+plt.figure(figsize=(10, 8))
+sns.heatmap(df_featured[features].corr(), annot=True, cmap='coolwarm', fmt=".2f")
+plt.show()
+
+# %%
