@@ -15,7 +15,11 @@ def train_сlassification_model(df, commission=0.0005, threshold=0.58):
     df.dropna(inplace=True)
 
     #features
-    features = ['return', 'sma_10', 'sma_50', 'volatility', 'rsi', 'hour', 'day_of_week']
+    features = [
+        'return', 'return_lag_1', 'return_lag_2', 'return_lag_3', 'return_lag_9',
+        'dist_to_sma_10', 'dist_to_sma_50', 'trend_strength', 
+        'volatility_norm', 'rsi', 'hour', 'day_of_week'
+    ]
     X = df[features]
     y = df['target']
 
