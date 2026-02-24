@@ -2,7 +2,7 @@ import lightgbm as lgb
 from sklearn.metrics import classification_report, accuracy_score
 import matplotlib.pyplot as plt
 
-def train_сlassification_model(df, commission=0.0005, threshold=0.75):
+def train_сlassification_model(df, commission=0.0005, threshold=0.68):
     df = df.copy()
     #Доходность следующего часа 
     df['future_return'] = df['close'].shift(-1) / df['close'] - 1

@@ -1,6 +1,6 @@
 import matplotlib.pyplot as plt
 
-def run_test(df_original, X_test, predictions, commission=0.0005):
+def run_test(df_original, X_test, predictions, commission=0.0005, stop_loss=0.01):
     print("<<<RUN TEST>>>")
     #SREZ
     cut_df = df_original.loc[X_test.index].copy()
